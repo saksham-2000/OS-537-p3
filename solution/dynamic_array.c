@@ -1,18 +1,14 @@
-#include "dynamic_array.h" // Assuming the provided struct and API are in this header
+#include "dynamic_array.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 
-// Assuming DynamicArray struct definition is available (from the prompt)
-// typedef struct { ... } DynamicArray;
-
 // Initial capacity for the dynamic array
 #define INIT_CAPACITY 16
 
-// Function to handle allocation failure and exit cleanly (externally defined in wsh.c)
 extern void clean_exit(int return_code);
-//extern int EXIT_FAILURE;
+
 
 // Helper to handle realloc failure
 void da_error_exit(const char *msg) {
@@ -20,8 +16,6 @@ void da_error_exit(const char *msg) {
     clean_exit(EXIT_FAILURE);
 }
 
-// Helper function to resize the array when capacity is reached.
-// Doubles the capacity.
 void da_resize(DynamicArray *da)
 {
     size_t new_capacity = da->capacity * 2;
@@ -133,18 +127,20 @@ void da_delete(DynamicArray *da, const size_t ind)
 
 /**
  * @Brief Print Elements line after line
- * Note: This implementation assumes it should print to stdout and handle flushing for interactive environments.
  *
  * @param da The DynamicArray
  */
 void da_print(DynamicArray *da)
 {
+    /*
+    ignore the history command itself when we type 'history',
+    so iterate only till 2nd last entry.
+    */ 
     for (size_t i = 0; i < da->size-1; i++) {
-        // ignore the history command itself when we type 'history' to print it.
-        // so iterate till 2nd last element only
         fprintf(stdout, "%s", da->data[i]);
     }
     fflush(stdout);
+       
 }
 
 /**
@@ -157,16 +153,12 @@ void da_free(DynamicArray *da)
 {
     if (da == NULL) return;
 
-    // Free all stored strings
+    // free mem.
     for (size_t i = 0; i < da->size; i++) {
         if (da->data[i] != NULL) {
             free(da->data[i]);
         }
     }
-
-    // Free the array of pointers
     free(da->data);
-
-    // Free the DynamicArray structure itself
     free(da);
 }
